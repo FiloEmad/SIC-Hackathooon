@@ -26,91 +26,160 @@
     .status-Negative {
         border-left-color: var(--success);
     }
+
+    /* 1. The Container: Give it breathing room and a clean font */
+    .gemini-report-content {
+        font-family: 'Segoe UI', system-ui, sans-serif; /* Standard, clean font */
+        font-size: 0.95rem;      /* Make text slightly smaller/cleaner */
+        line-height: 1.6;        /* Add space between lines of text */
+        color: #e0e0e0;          /* Soft white for dark mode */
+    }
+
+    /* 2. Fix the Huge Headers (Medical AI Analysis Report...) */
+    .gemini-report-content h1 {
+        font-size: 1.5rem;       /* Much smaller than the default */
+        color: #ffffff;
+        margin-bottom: 0.5rem;   /* Space below the title */
+        border-bottom: 1px solid #4a5568; /* Subtle separator line */
+        padding-bottom: 0.5rem;
+    }
+
+    .gemini-report-content h2, 
+    .gemini-report-content h3 {
+        font-size: 1.2rem;       /* Smaller subheaders */
+        color: var(--secondary); /* Use your app's blue/pink color */
+        margin-top: 1.5rem;      /* Space ABOVE new sections */
+        margin-bottom: 0.75rem;  /* Space BELOW the header */
+    }
+
+    /* 3. Fix the "Wall of Text" paragraphs */
+    .gemini-report-content p {
+        margin-bottom: 1rem;     /* Space between paragraphs */
+        text-align: justify;     /* Makes it look like a formal letter */
+    }
+
+    /* 4. Fix the Patient Details List (Name, Age, etc.) */
+    .gemini-report-content ul {
+        background: rgba(255, 255, 255, 0.05); /* Slight background box */
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        list-style-type: none;   /* Remove bullet points for patient info if preferred */
+        margin-bottom: 1.5rem;
+    }
+    
+    .gemini-report-content li {
+        margin-bottom: 0.5rem;
+    }
+
+    .gemini-report-content strong {
+        color: #fff;             /* Make bold text pop */
+        font-weight: 600;
+    }
 </style>
 
 <div class="animate-fade">
+
+    <!-- Page Header -->
     <div class="page-header"
-        style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+         style="display: flex; justify-content: space-between; align-items: center;">
         <div>
             <h1>Analysis Results</h1>
             <p>Patient: <strong>{{ patient.name }}</strong> | ID: {{ patient.id }}</p>
         </div>
-        <div>
-            <span style="color: var(--text-muted);">{{ diagnosis.timestamp.strftime('%Y-%m-%d %H:%M') }}</span>
-        </div>
+        <span style="color: var(--text-muted);">
+            {{ diagnosis.timestamp.strftime('%Y-%m-%d %H:%M') }}
+        </span>
     </div>
 
     <div class="result-grid">
-        <!-- Main Analysis Column -->
+
+        <!-- LEFT COLUMN -->
         <div>
-            <!-- AI Models Section -->
+
+            <!-- AI Models -->
             <div class="card">
                 <h2 style="margin-bottom: 1.5rem;">Multi-Model AI Findings</h2>
+
                 {% for model, data in results.items() %}
                 <div class="model-card status-{{ data.prediction }}">
                     <div>
                         <h3 style="font-size: 1.1rem;">{{ model }}</h3>
-                        <div style="font-size: 0.9rem; color: var(--text-muted);">Prediction:
-                            <span
-                                style="color: {{ 'var(--danger)' if data.prediction == 'Positive' else 'var(--success)' }}; font-weight: 700;">
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">
+                            Prediction:
+                            <span style="
+                                color: {{ 'var(--danger)' if data.prediction == 'Positive' else 'var(--success)' }};
+                                font-weight: 700;">
                                 {{ data.prediction }}
                             </span>
                         </div>
                     </div>
+
                     <div style="text-align: right;">
-                        <div style="font-size: 1.5rem; font-weight: 700;">{{ data.confidence }}%</div>
-                        <div style="font-size: 0.8rem; color: var(--text-muted);">Confidence</div>
+                        <div style="font-size: 1.5rem; font-weight: 700;">
+                            {{ data.confidence }}%
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            Confidence
+                        </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
 
-            <!-- Gemini Report Section -->
-            <div class="card" style="border: 1px solid var(--secondary);">
-                <h2 style="margin-bottom: 1rem; color: var(--secondary);">Gemini Comprehensive Report</h2>
-                <div
-                    style="white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: var(--dark-lighter); padding: 1.5rem; border-radius: 0.5rem; font-size: 0.95rem; line-height: 1.6;">
-                    {{ diagnosis.ai_report }}
+            <!-- Gemini Report -->
+            <div class="card" style="border: 1px solid var(--secondary); margin-top: 2rem;">
+                <h2 style="margin-bottom: 1rem; color: var(--secondary);">
+                    Gemini Comprehensive Report
+                </h2>
+
+                <div class="gemini-report-content">
+                    {{ diagnosis.ai_report | safe }}
                 </div>
             </div>
+
         </div>
 
-        <!-- Doctor Feedback Column -->
+        <!-- RIGHT COLUMN -->
         <div>
             <div class="card" style="position: sticky; top: 100px;">
                 <h2 style="margin-bottom: 1rem;">Doctor's Diagnosis</h2>
+
                 <form method="POST">
+
                     <div class="form-group">
                         <label class="form-label">Final Clinical Decision</label>
                         <select name="doctor_diagnosis" class="form-control">
                             <option value="">-- Select Diagnosis --</option>
-                            <option value="Normal" {% if diagnosis.doctor_diagnosis=='Normal' %}selected{% endif %}>
-                                Normal</option>
-                            <option value="ADHD" {% if diagnosis.doctor_diagnosis=='ADHD' %}selected{% endif %}>ADHD
-                            </option>
-                            <option value="Seizure" {% if diagnosis.doctor_diagnosis=='Seizure' %}selected{% endif %}>
-                                Seizure / Epilepsy</option>
-                            <option value="Autism" {% if diagnosis.doctor_diagnosis=='Autism' %}selected{% endif %}>
-                                Autism</option>
-                            <option value="Schizophrenia" {% if diagnosis.doctor_diagnosis=='Schizophrenia' %}selected{%
-                                endif %}>Schizophrenia</option>
+                            <option value="Normal" {% if diagnosis.doctor_diagnosis == 'Normal' %}selected{% endif %}>Normal</option>
+                            <option value="ADHD" {% if diagnosis.doctor_diagnosis == 'ADHD' %}selected{% endif %}>ADHD</option>
+                            <option value="Seizure" {% if diagnosis.doctor_diagnosis == 'Seizure' %}selected{% endif %}>Seizure / Epilepsy</option>
+                            <option value="Autism" {% if diagnosis.doctor_diagnosis == 'Autism' %}selected{% endif %}>Autism</option>
+                            <option value="Schizophrenia" {% if diagnosis.doctor_diagnosis == 'Schizophrenia' %}selected{% endif %}>Schizophrenia</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label">Clinical Notes</label>
-                        <textarea name="doctor_notes" class="form-control" rows="8"
-                            placeholder="Enter your observations and recommendations...">{{ diagnosis.doctor_notes or '' }}</textarea>
+                        <textarea name="doctor_notes"
+                                  class="form-control"
+                                  rows="8"
+                                  placeholder="Enter your observations and recommendations...">{{ diagnosis.doctor_notes or '' }}</textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-primary" style="width: 100%;">Save Diagnosis</button>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Save Diagnosis
+                    </button>
+
                     <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
                         * Submitting this feedback helps confirm the AI's findings and improve future model iterations.
                     </p>
+
                 </form>
             </div>
         </div>
+
     </div>
 </div>
+
 {% endblock %}

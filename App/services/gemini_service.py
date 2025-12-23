@@ -1,12 +1,13 @@
 import google.generativeai as genai
 import os
+import markdown
 
 class GeminiService:
     def __init__(self):
         api_key = os.environ.get('GEMINI_API_KEY')
         if api_key:
             genai.configure(api_key=api_key)
-            self.model = genai.GenerativeModel('gemini-pro')
+            self.model = genai.GenerativeModel('gemini-3-flash-preview')
         else:
             self.model = None
             print("Warning: GEMINI_API_KEY not found.")
@@ -48,7 +49,9 @@ class GeminiService:
         
         try:
             response = self.model.generate_content(prompt)
-            return response.text
+            raw_report = response.text.strip()
+            html_report = markdown.markdown(raw_report)
+            return html_report
         except Exception as e:
             return f"Error generating report: {str(e)}"
 
