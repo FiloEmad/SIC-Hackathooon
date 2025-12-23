@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <a href="{{ url_for('patients.dashboard') }}"
+                style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">&larr; Back to Dashboard</a>
+            <h1 style="margin-top: 0.5rem;">{{ patient.name }}</h1>
+        </div>
+        <a href="{{ url_for('analysis.upload', patient_id=patient.id) }}" class="btn btn-primary">New Analysis</a>
+    </div>
+
+    <!-- Patient Details Cards -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- Personal Info -->
+        <div class="card">
+            <h2>Personal Information</h2>
+            <div style="display: grid; grid-template-columns: auto 1fr; gap: 1rem 2rem; margin-top: 1rem;">
+                <div style="color: var(--text-muted);">Age</div>
+                <div>{{ patient.age }}</div>
+
+                <div style="color: var(--text-muted);">Gender</div>
+                <div>{{ patient.gender }}</div>
+
+                <div style="color: var(--text-muted);">Contact</div>
+                <div>{{ patient.contact_info }}</div>
+
+                <div style="color: var(--text-muted);">Registered</div>
+                <div>{{ patient.created_at.strftime('%Y-%m-%d') }}</div>
+            </div>
+        </div>
+
+        <!-- Medical History -->
+        <div class="card">
+            <h2>Medical History</h2>
+            {% if patient.history %}
+            <div style="display: grid; grid-template-columns: auto 1fr; gap: 1rem 2rem; margin-top: 1rem;">
+                <div style="color: var(--text-muted);">Conditions</div>
+                <div>{{ patient.history.conditions or 'None' }}</div>
+
+                <div style="color: var(--text-muted);">Allergies</div>
+                <div>{{ patient.history.allergies or 'None' }}</div>
+
+                <div style="color: var(--text-muted);">Medications</div>
+                <div>{{ patient.history.medications or 'None' }}</div>
+
+                <div style="color: var(--text-muted);">Notes</div>
+                <div style="white-space: pre-wrap;">{{ patient.history.notes or 'None' }}</div>
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted); margin-top: 1rem;">No medical history recorded.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Diagnosis History -->
+    <div class="card">
+        <h2>Analysis History</h2>
+        {% if patient.diagnoses %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Doctor's Diagnosis</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in patient.diagnoses|sort(attribute='timestamp', reverse=True) %}
+                <tr>
+                    <td>{{ d.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <span style="color: var(--success);">Analyzed</span>
+                    </td>
+                    <td>
+                        {% if d.doctor_diagnosis %}
+                        {{ d.doctor_diagnosis }}
+                        {% else %}
+                        <span style="color: var(--text-muted); font-style: italic;">Pending Review</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('analysis.view_result', id=d.id) }}" class="btn btn-outline"
+                            style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">View Report</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align: center; padding: 2rem; color: var(--text-muted);">No analysis history available.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
