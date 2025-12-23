@@ -44,8 +44,9 @@
                         {% endif %}
                     </td>
                     <td>
-                        <a href="{{ url_for('upload', patient_id=p.id) }}" class="btn btn-outline"
+                        <a href="{{ url_for('analysis.upload', patient_id=p.id) }}" class="btn btn-outline"
                             style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">Analyze</a>
+
                     </td>
                 </tr>
                 {% endfor %}
