@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-fade" style="text-align: center; padding: 4rem 0;">
+    <h1
+        style="font-size: 4rem; font-weight: 800; background: linear-gradient(135deg, #a5b4fc, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem;">
+        Next-Gen Mental Health Diagnostics
+    </h1>
+    <p style="font-size: 1.25rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 3rem;">
+        Harnessing the power of multi-model AI analysis and Gemini-powered reporting to assist medical professionals.
+    </p>
+
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="{{ url_for('patients.dashboard') }}" class="btn btn-primary">Doctor Dashboard</a>
+        <a href="{{ url_for('analysis.select_patient') }}" class="btn btn-outline">Start Analysis</a>
+    </div>
+
+    <div
+        style="margin-top: 4rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+        <div class="card">
+            <h3>Multi-Model AI</h3>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Analyzes signals for ADHD, Epilepsy, Autism, and
+                Schizophrenia simultaneously.</p>
+        </div>
+        <div class="card">
+            <h3>Gemini Reports</h3>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Generates comprehensive textual reports correlating
+                history with AI findings.</p>
+        </div>
+        <div class="card">
+            <h3>Patient History</h3>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Secure trackable database of patient diagnoses and
+                clinical notes.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

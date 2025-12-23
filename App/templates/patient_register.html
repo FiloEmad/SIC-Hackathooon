@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-fade">
+    <div class="page-header">
+        <h1>New Patient Registration</h1>
+        <p>Enter patient details and medical history.</p>
+    </div>
+
+    <div class="card" style="max-width: 800px; margin: 0 auto;">
+        <form method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Age</label>
+                    <input type="number" name="age" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Gender</label>
+                    <select name="gender" class="form-control" required>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contact Info</label>
+                    <input type="text" name="contact" class="form-control">
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;">
+            <h3 style="margin-bottom: 1.5rem;">Medical History</h3>
+
+            <div class="form-group">
+                <label class="form-label">Pre-existing Conditions</label>
+                <textarea name="conditions" class="form-control" rows="2"
+                    placeholder="e.g. Hypertension, Diabetes..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Current Medications</label>
+                <textarea name="medications" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Allergies</label>
+                <input type="text" name="allergies" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Clinical Notes</label>
+                <textarea name="notes" class="form-control" rows="3"
+                    placeholder="Any initial observations..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Register Patient</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

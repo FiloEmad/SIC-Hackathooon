@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-fade">
+    <div class="page-header">
+        <h1>New Analysis: {{ patient.name }}</h1>
+        <p>Upload an EEG signal file (.edf, .csv) or start a live session.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 1000px; margin: 0 auto;">
+        <!-- Upload Card -->
+        <div class="card" style="text-align: center;">
+            <h2 style="margin-bottom: 1rem;">Upload File</h2>
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                <div style="border: 2px dashed var(--border); padding: 3rem 1rem; border-radius: 1rem; margin-bottom: 1.5rem; transition: 0.3s;"
+                    id="dropZone">
+                    <p style="color: var(--text-muted);">Drag & drop file here or click to browse</p>
+                    <input type="file" name="file" id="fileInput" style="display: none;"
+                        onchange="document.getElementById('fileName').innerText = this.files[0].name">
+                    <button type="button" class="btn btn-outline" style="margin-top: 1rem;"
+                        onclick="document.getElementById('fileInput').click()">Select File</button>
+                    <p id="fileName" style="margin-top: 1rem; font-weight: 600; color: var(--primary);"></p>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Run Analysis</button>
+            </form>
+        </div>
+
+        <!-- Live Card -->
+        <div class="card" style="text-align: center; display: flex; flex-direction: column; justify-content: center;">
+            <h2 style="margin-bottom: 1rem;">Live Signal</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Connect to a MindWave device and stream data in
+                real-time.</p>
+            <button class="btn btn-secondary"
+                style="background: var(--dark-lighter); border: 1px solid var(--secondary); color: var(--secondary);"
+                onclick="startLiveDemo()">
+                Start Live Session (Demo)
+            </button>
+            <div id="liveStatus" style="margin-top: 1rem; display: none;">
+                <span
+                    style="display: inline-block; width: 10px; height: 10px; background: var(--success); border-radius: 50%; margin-right: 5px;"></span>
+                Receiving Signal...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function startLiveDemo() {
+        const btn = document.querySelector('.btn-secondary');
+        const status = document.getElementById('liveStatus');
+        btn.innerText = "Connecting...";
+
+        setTimeout(() => {
+            btn.style.display = 'none';
+            status.style.display = 'block';
+
+            // Simulate receiving data and then "uploading" it
+            setTimeout(() => {
+                alert("Live session demo complete. In a real app, this would capture frames and send to the server.");
+                // Here we could trigger a mock upload submission flow
+            }, 3000);
+        }, 1000);
+    }
+</script>
+{% endblock %}

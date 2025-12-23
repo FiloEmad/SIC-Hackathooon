@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-fade">
+    <div class="page-header">
+        <h1>Doctor Dashboard</h1>
+        <p>Manage patients and view analysis history.</p>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2>Recent Patients</h2>
+            <div style="display: flex; gap: 1rem;">
+                <a href="{{ url_for('analysis.select_patient') }}" class="btn btn-primary">New Analysis</a>
+                <a href="{{ url_for('patients.register') }}" class="btn btn-outline">Add Patient</a>
+            </div>
+        </div>
+
+        {% if patients %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Age/Gender</th>
+                    <th>Registered</th>
+                    <th>Last Diagnosis</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 600;">{{ p.name }}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">{{ p.contact_info }}</div>
+                    </td>
+                    <td>{{ p.age }} / {{ p.gender }}</td>
+                    <td>{{ p.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% if p.diagnoses %}
+                        <span style="color: var(--success);">{{ p.diagnoses[-1].timestamp.strftime('%Y-%m-%d') }}</span>
+                        {% else %}
+                        <span style="color: var(--text-muted);">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('upload', patient_id=p.id) }}" class="btn btn-outline"
+                            style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">Analyze</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align: center; padding: 2rem; color: var(--text-muted);">No patients registered yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

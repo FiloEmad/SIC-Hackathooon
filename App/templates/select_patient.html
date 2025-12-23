@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="animate-fade">
+    <div class="page-header">
+        <h1>Select Patient</h1>
+        <p>Choose a patient to start a new EEG analysis.</p>
+    </div>
+
+    <div class="card" style="max-width: 800px; margin: 0 auto;">
+        {% if patients %}
+        <div style="display: grid; gap: 1rem;">
+            {% for p in patients %}
+            <a href="{{ url_for('analysis.upload', patient_id=p.id) }}" style="display: block; text-decoration: none;">
+                <div
+                    style="padding: 1rem; background: var(--dark-lighter); border: 1px solid var(--border); border-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; cursor: pointer;">
+                    <div>
+                        <div style="font-weight: 600; font-size: 1.1rem; color: var(--text-main);">{{ p.name }}</div>
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">ID: {{ p.id }} | Age: {{ p.age }}
+                        </div>
+                    </div>
+                    <div style="color: var(--primary);">Select &rarr;</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center;">
+            <p>No patients found.</p>
+            <a href="{{ url_for('patients.register') }}" class="btn btn-primary" style="margin-top: 1rem;">Register New
+                Patient</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

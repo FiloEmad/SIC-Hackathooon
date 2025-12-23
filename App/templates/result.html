@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .result-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+
+    .model-card {
+        background: rgba(30, 41, 59, 0.4);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-left: 4px solid var(--border);
+    }
+
+    .status-Positive {
+        border-left-color: var(--danger);
+    }
+
+    .status-Negative {
+        border-left-color: var(--success);
+    }
+</style>
+
+<div class="animate-fade">
+    <div class="page-header"
+        style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1>Analysis Results</h1>
+            <p>Patient: <strong>{{ patient.name }}</strong> | ID: {{ patient.id }}</p>
+        </div>
+        <div>
+            <span style="color: var(--text-muted);">{{ diagnosis.timestamp.strftime('%Y-%m-%d %H:%M') }}</span>
+        </div>
+    </div>
+
+    <div class="result-grid">
+        <!-- Main Analysis Column -->
+        <div>
+            <!-- AI Models Section -->
+            <div class="card">
+                <h2 style="margin-bottom: 1.5rem;">Multi-Model AI Findings</h2>
+                {% for model, data in results.items() %}
+                <div class="model-card status-{{ data.prediction }}">
+                    <div>
+                        <h3 style="font-size: 1.1rem;">{{ model }}</h3>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">Prediction:
+                            <span
+                                style="color: {{ 'var(--danger)' if data.prediction == 'Positive' else 'var(--success)' }}; font-weight: 700;">
+                                {{ data.prediction }}
+                            </span>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 1.5rem; font-weight: 700;">{{ data.confidence }}%</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Confidence</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Gemini Report Section -->
+            <div class="card" style="border: 1px solid var(--secondary);">
+                <h2 style="margin-bottom: 1rem; color: var(--secondary);">Gemini Comprehensive Report</h2>
+                <div
+                    style="white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: var(--dark-lighter); padding: 1.5rem; border-radius: 0.5rem; font-size: 0.95rem; line-height: 1.6;">
+                    {{ diagnosis.ai_report }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctor Feedback Column -->
+        <div>
+            <div class="card" style="position: sticky; top: 100px;">
+                <h2 style="margin-bottom: 1rem;">Doctor's Diagnosis</h2>
+                <form method="POST">
+                    <div class="form-group">
+                        <label class="form-label">Final Clinical Decision</label>
+                        <select name="doctor_diagnosis" class="form-control">
+                            <option value="">-- Select Diagnosis --</option>
+                            <option value="Normal" {% if diagnosis.doctor_diagnosis=='Normal' %}selected{% endif %}>
+                                Normal</option>
+                            <option value="ADHD" {% if diagnosis.doctor_diagnosis=='ADHD' %}selected{% endif %}>ADHD
+                            </option>
+                            <option value="Seizure" {% if diagnosis.doctor_diagnosis=='Seizure' %}selected{% endif %}>
+                                Seizure / Epilepsy</option>
+                            <option value="Autism" {% if diagnosis.doctor_diagnosis=='Autism' %}selected{% endif %}>
+                                Autism</option>
+                            <option value="Schizophrenia" {% if diagnosis.doctor_diagnosis=='Schizophrenia' %}selected{%
+                                endif %}>Schizophrenia</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Clinical Notes</label>
+                        <textarea name="doctor_notes" class="form-control" rows="8"
+                            placeholder="Enter your observations and recommendations...">{{ diagnosis.doctor_notes or '' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Save Diagnosis</button>
+                    <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+                        * Submitting this feedback helps confirm the AI's findings and improve future model iterations.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
